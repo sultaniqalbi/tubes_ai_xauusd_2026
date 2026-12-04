@@ -1,0 +1,7 @@
+Horizon,Scaling,Val_Acc,Val_BalAcc,Test_Acc,Test_BalAcc
+t+1 hari,Tanpa Scaling,0.4994,0.492,0.5238,0.5155
+t+1 hari,StandardScaler,0.5131,0.5041,0.535,0.5269
+t+1 hari,MinMaxScaler,0.5181,0.511,0.5175,0.5106
+t+5 hari,Tanpa Scaling,0.539,0.5184,0.5475,0.5115
+t+5 hari,StandardScaler,0.5252,0.5071,0.555,0.5255
+t+5 hari,MinMaxScaler,0.5189,0.4999,0.5725,0.537

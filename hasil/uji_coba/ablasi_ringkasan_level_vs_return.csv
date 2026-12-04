@@ -1,0 +1,7 @@
+Horizon,Pendekatan,MAE_USD,RMSE_USD,MAPE_%,R2_Harga,R2_Return
+t+1 hari,Level Harga Langsung,22.02,42.93,0.7862,0.99665,-0.02193
+t+1 hari,Target Log-Return,21.74,42.41,0.7787,0.99673,-0.003
+t+1 hari,Baseline Naif (C_t),21.83,42.78,0.7796,0.99667,-0.01103
+t+5 hari,Level Harga Langsung,53.84,96.25,1.8698,0.98316,-0.14734
+t+5 hari,Target Log-Return,50.84,91.44,1.7821,0.98481,-0.04073
+t+5 hari,Baseline Naif (C_t),51.63,93.05,1.7993,0.98427,-0.06922

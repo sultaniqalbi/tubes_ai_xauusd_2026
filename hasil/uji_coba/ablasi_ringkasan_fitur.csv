@@ -1,0 +1,13 @@
+Horizon,Kelompok_Fitur,Jumlah_Fitur,KNN_Test_Acc,KNN_Test_BalAcc,LR_MAPE_%,LR_R2_Return
+t+1 hari,Return_Lag,6,0.52,0.509,0.7765,-0.00538
+t+1 hari,Trend,10,0.5425,0.5315,0.7754,0.00103
+t+1 hari,Momentum,6,0.5225,0.516,0.7773,-0.00309
+t+1 hari,Volatilitas,5,0.5188,0.5081,0.7786,-0.00793
+t+1 hari,Candle_Volume,6,0.4913,0.4832,0.7794,-0.01144
+t+1 hari,Semua_Fitur,33,0.535,0.5269,0.7787,-0.003
+t+5 hari,Return_Lag,6,0.57,0.5266,1.7692,-0.04101
+t+5 hari,Trend,10,0.5375,0.5156,1.7709,-0.03492
+t+5 hari,Momentum,6,0.5837,0.55,1.7582,-0.03153
+t+5 hari,Volatilitas,5,0.5425,0.5078,1.8,-0.0629
+t+5 hari,Candle_Volume,6,0.57,0.5349,1.7791,-0.04505
+t+5 hari,Semua_Fitur,33,0.555,0.5255,1.7821,-0.04073
