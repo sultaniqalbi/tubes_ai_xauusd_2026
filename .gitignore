@@ -1,0 +1,7 @@
+*.rar
+*.zip
+*.mp4
+dataset/XAU_1m_data.csv
+dataset/XAU_5m_data.csv
+__pycache__/
+.ipynb_checkpoints/
