@@ -35,8 +35,7 @@ Proyek ini memproyeksikan pergerakan harga emas (**XAU/USD**) yang fluktuatif se
 ├── dataset/
 │   ├── README_dataset.md                    # Dokumentasi dataset & kolom
 │   ├── XAU_1d_data.csv                      # Daily (utama, 2004–2026)
-│   ├── XAU_4h_data.csv                      # 4 Jam (uji coba)
-│   └── XAU_{1h,30m,15m,1w,1Month}_data.csv  # Timeframe tambahan (1m & 5m di-gitignore karena >50 MB)
+│   └── XAU_4h_data.csv                      # 4 Jam (uji coba pembanding)
 ├── uji_coba/
 │   ├── UjiCoba_4H_KNN_Regresi.ipynb         # Eksperimen pembanding timeframe 4H (t+1/3/6/12 candle)
 │   └── UjiCoba_Ablasi_Fitur_Scaling_K.ipynb # Ablasi scaling, kelompok fitur, kurva k, & level vs return
