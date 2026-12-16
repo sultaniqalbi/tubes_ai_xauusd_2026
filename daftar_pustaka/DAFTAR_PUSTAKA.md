@@ -23,7 +23,18 @@ Folder ini menyimpan seluruh referensi ilmiah, sumber dataset, file BibTeX ([`re
 
 ---
 
-## 2. Daftar Pustaka Siap Pakai (Format IEEE)
+## 2. Tautan Sumber Dataset Kaggle & Referensi Kode
+
+| Kategori | Judul / Sumber | Tautan Resmi |
+|---|---|---|
+| **Dataset Utama (Kaggle)** | XAU/USD Gold Price Historical Data (2004–2024+, diperbarui s/d Jan 2026) — *Novandra Anugrah* | https://www.kaggle.com/datasets/novandraanugrah/xauusd-gold-price-historical-data-2004-2024 |
+| **Referensi EDA Kaggle 1** | Forecasting XAU/USD 1D — *Agustín Bottos* | https://www.kaggle.com/code/agustinbottos/forecasting-xau-usd-1d |
+| **Referensi EDA Kaggle 2** | Forecasting XAUUSD with ARIMA Model — *Alireza151* | https://www.kaggle.com/code/alireza151/forcasting-xauusd-with-arima-model |
+| **Referensi Materi Kelas** | Study Group ISMILE 2026 (EDA, Regresi Linear, Scaling & KNN, Evaluasi) | https://github.com/sultaniqalbi/study_grup_ismile_2026 |
+
+---
+
+## 3. Daftar Pustaka Siap Pakai (Format IEEE)
 
 [1] R. Martin, F. Faisal, I. Aditya, A. Wahidin, B. Rahmatullah, and I. Kurniawati, "Analisis Prediksi Harga Emas Menggunakan Regresi Linear dan K-Nearest Neighbors," *RIGGS: Journal of Artificial Intelligence and Digital Business*, vol. 4, no. 4, pp. 2359–2366, 2025, doi: 10.31004/riggs.v4i4.3606.
 
@@ -45,7 +56,7 @@ Folder ini menyimpan seluruh referensi ilmiah, sumber dataset, file BibTeX ([`re
 
 ---
 
-## 3. Daftar Pustaka Siap Pakai (Format APA Edisi ke-7)
+## 4. Daftar Pustaka Siap Pakai (Format APA Edisi ke-7)
 
 - Anugrah, N. (2024). *XAU/USD gold price historical data (2004–2024+)* [Data set]. Kaggle. https://www.kaggle.com/datasets/novandraanugrah/xauusd-gold-price-historical-data-2004-2024
 - Alireza151. (2024). *Forecasting XAUUSD with ARIMA model*. Kaggle. https://www.kaggle.com/code/alireza151/forcasting-xauusd-with-arima-model
@@ -59,7 +70,7 @@ Folder ini menyimpan seluruh referensi ilmiah, sumber dataset, file BibTeX ([`re
 
 ---
 
-## 4. Matriks Tinjauan Pustaka & Posisi Penelitian (*Research Gap*)
+## 5. Matriks Tinjauan Pustaka & Posisi Penelitian (*Research Gap*)
 
 Tabel ini dapat langsung ditempel ke **Bab 2 (Tinjauan Pustaka)** laporan untuk menunjukkan posisi dan kontribusi sistem yang dibangun:
 
