@@ -13,7 +13,7 @@
 ---
 
 ## Deskripsi Masalah & Metode
-Proyek ini memproyeksikan pergerakan harga emas (**XAU/USD**) yang fluktuatif secara **multi-horizon** menggunakan algoritma yang dipelajari di kelas sesuai ketentuan Tugas Besar:
+Proyek ini memproyeksikan pergerakan harga emas (**XAU/USD**) yang fluktuatif secara **multi-horizon (`t+1`, `t+3`, `t+5`, dan `t+10` hari)** menggunakan algoritma yang dipelajari di kelas sesuai ketentuan Tugas Besar:
 1. **Regresi Linear (`LinearRegression`) & `Ridge`**: memprediksi *log-return* $r_h = \ln(C_{t+h}/C_t)$ lalu merekonstruksi harga $\hat{C}_{t+h} = C_t \cdot \exp(\hat{r}_h)$.
 2. **K-Nearest Neighbors (`KNeighborsClassifier`)**: mengklasifikasikan arah pergerakan harga (**Naik / Bullish** vs **Turun / Bearish**), dibandingkan dengan **Gaussian Naive Bayes (`GaussianNB`)** serta baseline statistik (Mayoritas, Selalu Naik, dan Persistence).
 
@@ -21,36 +21,29 @@ Proyek ini memproyeksikan pergerakan harga emas (**XAU/USD**) yang fluktuatif se
 - **Fitur Kausal:** 32 fitur teknikal & struktur *candlestick* yang seluruhnya dihitung hanya dari data $\le t$ dan dinormalisasi terhadap harga agar stasioner lintas dekade (2004–2026).
 - **Split Kronologis 80% Data Latih / 20% Data Uji** (selaras dengan studi Martin et al., 2025) dengan **purge gap = $h$ baris** di batas Train–Test agar label masa depan $C_{t+h}$ tidak tumpang tindih.
 - **Tuning Anti-Leakage:** `GridSearchCV` (`TimeSeriesSplit(n_splits=5, gap=h)`) di dalam 80% Data Latih untuk memilih `k`, `weights`, `p`, `alpha` Ridge, dan threshold *high-confidence* sebelum dievaluasi apa adanya pada 20% Data Uji.
-- **Validasi Lanjutan & Simulasi Interaktif:** *Walk-forward validation* tahunan (*expanding window*), simulasi *backtest* (biaya transaksi 0,02%), eksperimen ablasi (*scaling*, kelompok fitur, kurva $k$, dan jebakan regresi level harga vs *log-return*), serta **Colab Form interaktif** untuk input data OHLCV baru dari user.
+- **Validasi Lanjutan & Simulasi Interaktif:** *Walk-forward validation* tahunan (*expanding window*), simulasi *backtest* (biaya transaksi 0,02%), serta **Colab Form interaktif** untuk input data OHLCV baru dari user.
 
 ---
 
 ## Struktur Repository
 ```text
-├── Tubes_AI_XAUUSD_KNN_Regresi.ipynb        # Notebook UTAMA (Timeframe 1D, multi-horizon t+1/3/5/10 hari)
+├── Tubes_AI_XAUUSD_KNN_Regresi.ipynb        # Notebook Google Colab (EDA, Fitur, Regresi Linear, KNN, & Input User)
+├── dataset/
+│   ├── README_dataset.md                    # Dokumentasi dataset & kolom
+│   └── XAU_1d_data.csv                      # Dataset harian XAU/USD (2004–2026)
 ├── daftar_pustaka/
 │   ├── DAFTAR_PUSTAKA.md                    # Daftar pustaka (IEEE & APA) + matriks research gap Bab 2
 │   ├── referensi.bib                        # File sitasi BibTeX (Mendeley / Zotero / LaTeX)
 │   └── *.pdf                                # 3 PDF jurnal Open Access (Martin 2025, Muharrom 2023, Utomo 2019)
-├── dataset/
-│   ├── README_dataset.md                    # Dokumentasi dataset & kolom
-│   ├── XAU_1d_data.csv                      # Daily (utama, 2004–2026)
-│   └── XAU_4h_data.csv                      # 4 Jam (uji coba pembanding)
-├── uji_coba/
-│   ├── UjiCoba_4H_KNN_Regresi.ipynb         # Eksperimen pembanding timeframe 4H (t+1/3/6/12 candle)
-│   └── UjiCoba_Ablasi_Fitur_Scaling_K.ipynb # Ablasi scaling, kelompok fitur, kurva k, & level vs return
-└── hasil/
-    ├── ringkasan_multi_horizon.csv          # Tabel metrik evaluasi utama (1D)
-    ├── *.png                                # Grafik EDA, regresi, tuning k, confusion matrix, walk-forward, backtest
-    └── uji_coba/                            # Grafik & CSV hasil eksperimen 4H dan ablasi
+├── .gitignore
+└── README.md
 ```
 
 ---
 
 ## Hasil Evaluasi Aktual pada 20% Data Uji (Split Kronologis 80:20 + Purge Gap)
 
-### 1. Timeframe Utama — Daily (`1D`)
-Sumber: [`hasil/ringkasan_multi_horizon.csv`](hasil/ringkasan_multi_horizon.csv)
+Sumber: [`Tubes_AI_XAUUSD_KNN_Regresi.ipynb`](Tubes_AI_XAUUSD_KNN_Regresi.ipynb)
 
 | Horizon | LR MAE (USD) | LR RMSE (USD) | LR MAPE (%) | Ridge MAPE (%) | Naif MAPE (%) | LR $R^2$ Harga | LR $R^2$ Return | Best $k$ (KNN) | KNN Acc | KNN BalAcc | KNN AUC | NB Acc | HC Thresh | HC Acc (Coverage) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -61,22 +54,10 @@ Sumber: [`hasil/ringkasan_multi_horizon.csv`](hasil/ringkasan_multi_horizon.csv)
 
 > **Catatan Jujur:** Nilai $R^2$ harga ($>0,97$) tinggi terutama karena autokorelasi level harga emas; nilai $R^2$ *return* dan perbandingan terhadap *baseline naif* ditampilkan secara transparan agar evaluasi tidak menyesatkan.
 
-### 2. Perbandingan Timeframe Uji Coba — 4 Jam (`4H`)
-Sumber: [`hasil/uji_coba/4h_ringkasan_multi_horizon.csv`](hasil/uji_coba/4h_ringkasan_multi_horizon.csv)
-
-| Horizon | LR MAPE (%) | Naif MAPE (%) | Best $k$ (KNN) | KNN Acc | KNN BalAcc | NB Acc | HC Acc (Coverage) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| `t+1 candle (4H)` | 0,2708% | 0,2690% | 101 | 50,26% | 50,13% | 50,38% | 54,18% (7,67%) |
-| `t+3 candle (12H)` | 0,5067% | 0,5011% | 11 | 50,45% | 50,21% | 50,66% | 51,36% (29,86%) |
-| `t+6 candle (1D)` | 0,7410% | 0,7340% | 101 | 52,47% | 51,22% | 51,03% | 54,73% (11,94%) |
-| `t+12 candle (2D)` | 1,0720% | 1,0681% | 31 | 53,09% | 51,97% | 50,55% | 55,12% (6,26%) |
-
-Timeframe `1D` konsisten memiliki sinyal arah yang lebih kuat daripada `4H` yang memiliki *noise* intraday lebih tinggi.
-
 ---
 
 ## Cara Menjalankan di Google Colab
-1. Klik tombol **Open in Colab** di bagian atas README ini (atau buka salah satu notebook di folder `uji_coba/`).
+1. Klik tombol **Open in Colab** di bagian atas README ini.
 2. Jalankan seluruh sel secara berurutan (**Runtime → Run all**).
 3. Untuk mencoba prediksi dari data baru Anda sendiri, isi form **`Simulasi Prediksi dari Input Data Baru User (Colab Form)`** pada **Bagian 13** (`Open`, `High`, `Low`, `Close`, `Volume`, `Tanggal`), lalu jalankan sel tersebut.
 

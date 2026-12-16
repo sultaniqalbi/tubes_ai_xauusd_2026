@@ -1,7 +1,0 @@
-Horizon,Scaling,Train_Acc,Train_BalAcc,Test_Acc,Test_BalAcc
-t+1 hari,Tanpa Scaling,1.0,1.0,0.4986,0.4895
-t+1 hari,StandardScaler,1.0,1.0,0.5136,0.506
-t+1 hari,MinMaxScaler,1.0,1.0,0.5145,0.5079
-t+5 hari,Tanpa Scaling,1.0,1.0,0.546,0.5184
-t+5 hari,StandardScaler,1.0,1.0,0.5553,0.5283
-t+5 hari,MinMaxScaler,1.0,1.0,0.5497,0.5214
