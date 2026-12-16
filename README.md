@@ -28,6 +28,10 @@ Proyek ini memproyeksikan pergerakan harga emas (**XAU/USD**) yang fluktuatif se
 ## Struktur Repository
 ```text
 ├── Tubes_AI_XAUUSD_KNN_Regresi.ipynb        # Notebook UTAMA (Timeframe 1D, multi-horizon t+1/3/5/10 hari)
+├── daftar_pustaka/
+│   ├── DAFTAR_PUSTAKA.md                    # Daftar pustaka (IEEE & APA) + matriks research gap Bab 2
+│   ├── referensi.bib                        # File sitasi BibTeX (Mendeley / Zotero / LaTeX)
+│   └── *.pdf                                # 3 PDF jurnal Open Access (Martin 2025, Muharrom 2023, Utomo 2019)
 ├── dataset/
 │   ├── README_dataset.md                    # Dokumentasi dataset & kolom
 │   ├── XAU_1d_data.csv                      # Daily (utama, 2004–2026)
@@ -80,6 +84,8 @@ Timeframe `1D` konsisten memiliki sinyal arah yang lebih kuat daripada `4H` yang
 ---
 
 ## Referensi Jurnal & Sumber
+Detail lengkap format IEEE, APA, BibTeX, matriks *research gap*, serta PDF jurnal *Open Access* tersedia di folder [`daftar_pustaka/`](daftar_pustaka/DAFTAR_PUSTAKA.md).
+
 - **Jurnal Utama Acuan Skema:**
   - Martin, R., Faisal, F., Aditya, I., Wahidin, A., Rahmatullah, B., & Kurniawati, I. (2025). *Analisis Prediksi Harga Emas Menggunakan Regresi Linear dan K-Nearest Neighbors*. RIGGS: Journal of AI and Digital Business, 4(4). [DOI](https://doi.org/10.31004/riggs.v4i4.3606)
   - Mayasari, R., Heryana, N., & Nugraha, N. (2026). *Technical Indicator-Driven Gold Price Forecasting: A Comparative Machine Learning Analysis*. IEEE ICIC 2026. [DOI](https://doi.org/10.1109/ICIC71916.2026.11798868)
