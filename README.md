@@ -1,4 +1,4 @@
-# Tugas Besar Kecerdasan Buatan — Prediksi Multi-Horizon XAU/USD (Regresi Linear & KNN)
+# Tugas Besar Kecerdasan Buatan — Forecasting XAU/USD Timeframe 5 Menit (Regresi Linear & KNN)
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sultaniqalbi/tubes_ai_xauusd_2026/blob/main/Tubes_AI_XAUUSD_KNN_Regresi.ipynb)
 
@@ -13,24 +13,19 @@
 ---
 
 ## Deskripsi Masalah & Metode
-Proyek ini memproyeksikan pergerakan harga emas (**XAU/USD**) yang fluktuatif secara **multi-horizon (`t+1`, `t+3`, `t+5`, dan `t+10` hari)** menggunakan algoritma yang dipelajari di kelas sesuai ketentuan Tugas Besar:
-1. **Regresi Linear (`LinearRegression`) & `Ridge`**: memprediksi *log-return* $r_h = \ln(C_{t+h}/C_t)$ lalu merekonstruksi harga $\hat{C}_{t+h} = C_t \cdot \exp(\hat{r}_h)$.
-2. **K-Nearest Neighbors (`KNeighborsClassifier`)**: mengklasifikasikan arah pergerakan harga (**Naik / Bullish** vs **Turun / Bearish**), dibandingkan dengan **Gaussian Naive Bayes (`GaussianNB`)** serta baseline statistik (Mayoritas, Selalu Naik, dan Persistence).
-
-### Prinsip Validasi Jujur (*Zero Data Leakage*)
-- **Fitur Kausal:** 32 fitur teknikal & struktur *candlestick* yang seluruhnya dihitung hanya dari data $\le t$ dan dinormalisasi terhadap harga agar stasioner lintas dekade (2004–2026).
-- **Split Kronologis 80% Data Latih / 20% Data Uji** (selaras dengan studi Martin et al., 2025) dengan **purge gap = $h$ baris** di batas Train–Test agar label masa depan $C_{t+h}$ tidak tumpang tindih.
-- **Tuning Anti-Leakage:** `GridSearchCV` (`TimeSeriesSplit(n_splits=5, gap=h)`) di dalam 80% Data Latih untuk memilih `k`, `weights`, `p`, `alpha` Ridge, dan threshold *high-confidence* sebelum dievaluasi apa adanya pada 20% Data Uji.
-- **Validasi Lanjutan & Simulasi Interaktif:** *Walk-forward validation* tahunan (*expanding window*), simulasi *backtest* (biaya transaksi 0,02%), serta **Colab Form interaktif** untuk input data OHLCV baru dari user.
+Sistem ini membangun dan memvalidasi model *forecasting* multi-step pada harga emas (**XAU/USD**) dengan fokus penuh pada **Timeframe 5 Menit (`5m`) sepanjang Tahun 2025 (`64.425` sampel)** menggunakan algoritma kelas sesuai ketentuan Tugas Besar:
+1. **Regresi Linear (`LinearRegression`) & `Ridge`**: memprediksi *log-return* per step `5m` untuk merekonstruksi estimasi harga ($\hat{C}_{t+h}$). Dilengkapi *IQR Winsorizing/Capping* pada Data Latih serta seleksi 14 fitur rendah multikolinearitas agar prediksi **stabil dan tidak melonjak berlebihan (*not over-extrapolating*)**.
+2. **K-Nearest Neighbors (`KNeighborsClassifier`)**: mengklasifikasikan arah pergerakan harga (**`NAIK`** vs **`TURUN`**) dengan `StandardScaler`, dibandingkan terhadap **Gaussian Naive Bayes (`GaussianNB`)** serta *Baseline Mayoritas*.
+3. **Uji Prediksi Berurutan `5m` pada 20% Data Uji (Verifikasi Independen ke Dataset):** Dataset dibagi **80% Data Latih** dan **20% Data Uji** secara kronologis (+ *purge gap*). Pada Bagian 9 notebook, user dapat memilih jam berapa pun pada 20% Data Uji (misal jam `08:00` untuk `5` *forecasting* → menghasilkan output `08:05, 08:10, 08:15, 08:20, 08:25`) berisi **murni hasil prediksi harga, persentase, dan keterangan `NAIK`/`TURUN`** yang dapat langsung dicek ke baris asli di [`dataset/XAU_5m_2025.csv`](dataset/XAU_5m_2025.csv).
 
 ---
 
 ## Struktur Repository
 ```text
-├── Tubes_AI_XAUUSD_KNN_Regresi.ipynb        # Notebook Google Colab (EDA, Fitur, Regresi Linear, KNN, & Input User)
+├── Tubes_AI_XAUUSD_KNN_Regresi.ipynb        # Notebook Google Colab (Timeframe 5m Tahun 2025)
 ├── dataset/
 │   ├── README_dataset.md                    # Dokumentasi dataset & kolom
-│   └── XAU_1d_data.csv                      # Dataset harian XAU/USD (2004–2026)
+│   └── XAU_5m_2025.csv                      # Dataset XAU/USD 5 Menit Tahun 2025 (64.425 baris)
 ├── daftar_pustaka/
 │   ├── DAFTAR_PUSTAKA.md                    # Daftar pustaka (IEEE & APA) + matriks acuan Bab 2
 │   ├── referensi.bib                        # File sitasi BibTeX (Mendeley / Zotero / LaTeX)
@@ -42,25 +37,24 @@ Proyek ini memproyeksikan pergerakan harga emas (**XAU/USD**) yang fluktuatif se
 
 ---
 
-## Hasil Evaluasi Aktual pada 20% Data Uji (Split Kronologis 80:20 + Purge Gap)
+## Hasil Evaluasi Aktual pada 20% Data Uji (`12.875` Candle `5m`, Okt–Des 2025)
 
 Sumber: [`Tubes_AI_XAUUSD_KNN_Regresi.ipynb`](Tubes_AI_XAUUSD_KNN_Regresi.ipynb)
 
-| Horizon | LR MAE (USD) | LR RMSE (USD) | LR MAPE (%) | Ridge MAPE (%) | Naif MAPE (%) | LR $R^2$ Harga | LR $R^2$ Return | Best $k$ (KNN) | KNN Acc | KNN BalAcc | KNN AUC | NB Acc | HC Thresh | HC Acc (Coverage) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `t+1 hari` | 19,45 | 37,68 | 0,7580% | 0,7573% | 0,7571% | 0,99729 | -0,00232 | 7 (`uniform`, L1) | 53,05% | 52,68% | 0,5282 | 52,76% | 0,55 | 53,05% (100,00%) |
-| `t+3 hari` | 35,28 | 63,03 | 1,3516% | 1,3461% | 1,3419% | 0,99241 | -0,01621 | 67 (`distance`, L2) | 53,75% | 51,69% | 0,5108 | 47,65% | 0,60 | **55,09%** (20,26%) |
-| `t+5 hari` | 45,56 | 81,27 | 1,7548% | **1,7480%** | 1,7633% | 0,98739 | -0,01913 | 71 (`distance`, L1) | 54,78% | 51,12% | 0,5143 | 47,56% | 0,60 | **57,93%** (25,42%) |
-| `t+10 hari` | 65,26 | 109,50 | 2,5398% | 2,5012% | 2,4997% | 0,97711 | -0,06089 | 87 (`distance`, L1) | 56,06% | 52,12% | 0,5140 | 47,23% | 0,55 | **58,22%** (53,71%) |
-
-> **Catatan Jujur:** Nilai $R^2$ harga ($>0,97$) tinggi terutama karena autokorelasi level harga emas; nilai $R^2$ *return* dan perbandingan terhadap *baseline naif* ditampilkan secara transparan agar evaluasi tidak menyesatkan.
+| Step (`5m`) | LR MAE (USD) | Ridge MAE (USD) | Ridge RMSE (USD) | Ridge MAPE (%) | Naif MAPE (%) | Ridge $R^2$ Harga | Best $k$ (KNN) | KNN Acc | KNN F1 | NB Acc |
+|---|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|
+| `t+1 (+5m)` | 2,27 | 2,27 | 3,25 | 0,0545% | 0,0545% | 0,99954 | 65 (`uniform`) | 50,45% | 0,5343 | 51,76% |
+| `t+2 (+10m)` | 3,24 | 3,24 | 4,62 | 0,0777% | 0,0776% | 0,99907 | 15 (`uniform`) | 49,84% | 0,5215 | 52,10% |
+| `t+3 (+15m)` | 3,94 | 3,94 | 5,61 | 0,0946% | 0,0945% | 0,99862 | 101 (`distance`) | 50,14% | 0,5567 | 51,15% |
+| `t+4 (+20m)` | 4,55 | 4,55 | 6,48 | 0,1092% | 0,1091% | 0,99817 | 65 (`uniform`) | 50,80% | 0,5628 | 51,52% |
+| `t+5 (+25m)` | 5,07 | 5,07 | 7,22 | 0,1217% | 0,1215% | 0,99773 | 141 (`distance`) | 50,42% | 0,5785 | 51,44% |
 
 ---
 
-## Cara Menjalankan di Google Colab
+## Cara Menjalankan & Menguji di Google Colab
 1. Klik tombol **Open in Colab** di bagian atas README ini.
-2. Jalankan seluruh sel secara berurutan (**Runtime → Run all**).
-3. Untuk mencoba prediksi dari data baru Anda sendiri, isi form **`Simulasi Prediksi dari Input Data Baru User (Colab Form)`** pada **Bagian 13** (`Open`, `High`, `Low`, `Close`, `Volume`, `Tanggal`), lalu jalankan sel tersebut.
+2. Jalankan seluruh sel (**Runtime → Run all**).
+3. Pada **Bagian 9 (`Uji Forecasting Berurutan Timeframe 5m`)**, masukkan `waktu_mulai` (misal `"2025-11-12 08:00"`) dan `jumlah_forecasting` (misal `5`) untuk mendapatkan 5 baris prediksi `5m` ke depan (`08:05` s/d `08:25`), lalu cocokkan langsung dengan baris jam tersebut di `dataset/XAU_5m_2025.csv`.
 
 ---
 

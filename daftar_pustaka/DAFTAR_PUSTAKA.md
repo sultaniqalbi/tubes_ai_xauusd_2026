@@ -26,9 +26,9 @@ Dokumen ini **hanya mencantumkan referensi asli (100% terverifikasi aktif) yang 
 
 - **Judul Resmi di Kaggle:** `XAU/USD Gold Price Historical Data (2004-2026)`
 - **Pembuat / Author:** Novandra Anugrah (`novandraanugrah`)
-- **Versi & Pembaruan:** Version 11 (diperbarui 2026, mencakup data hingga 30 Januari 2026)
+- **Versi & Pembaruan:** Version 11 (diperbarui 2026, mencakup data multi-timeframe 2004–2026)
 - **Lisensi:** `CC0: Public Domain`
-- **File yang Digunakan:** `XAU_1d_data.csv` (`5.531` baris harian)
+- **File Subset yang Digunakan:** `XAU_5m_2025.csv` (`64.425` baris timeframe `5m` sepanjang `01 Jan – 31 Des 2025`)
 - **Tautan Resmi:** https://www.kaggle.com/datasets/novandraanugrah/xauusd-gold-price-historical-data-2004-2024
 
 ---
