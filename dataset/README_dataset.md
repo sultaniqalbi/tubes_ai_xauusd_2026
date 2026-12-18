@@ -19,3 +19,5 @@ File `XAU_1d_2024_2025.csv` menggunakan pemisah titik koma (`;`) dengan kolom:
 | File | Keterangan | Jumlah Baris | Rentang Harga Close (USD) |
 |---|---|---:|---|
 | `XAU_1d_2024_2025.csv` | Timeframe Harian (`1D`), Tahun 2024–2025 | 495 | \$1.992,10 – \$4.531,17 |
+
+> **Catatan Celah Data Asli:** Pada sumber Kaggle ini terdapat celah tanggal antara `2025-09-12` dan `2025-10-15` (`22` hari kerja tidak tercatat). File CSV tidak diinterpolasi; seluruh sampel yang jendela fitur (`SMA20`) atau targetnya (`t+h`) melintasi celah dibuang oleh pipeline notebook sebelum pembagian `80:20`.

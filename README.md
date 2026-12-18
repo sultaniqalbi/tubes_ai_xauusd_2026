@@ -12,13 +12,22 @@
 
 ---
 
-## Deskripsi Masalah, Variabel, & Prinsip Validasi
-Sistem ini memproyeksikan harga dan arah emas (**XAU/USD**) pada **Timeframe Harian (`1D`) Tahun 2024–2025 (`495` baris mentah, `476` baris fitur bersih)** dengan prinsip **bebas *data leakage*** dan **evaluasi statistik ketat**:
+## Deskripsi Masalah, Variabel, & Metodologi Validasi
+Sistem ini memproyeksikan harga dan arah emas (**XAU/USD**) pada **Timeframe Harian (`1D`) Tahun 2024–2025 (`495` baris mentah)** menggunakan **`LinearRegression`** (model utama regresi) dan **`KNeighborsClassifier` / KNN** (model utama klasifikasi), dengan fokus pada **validasi statistik bebas *data leakage***.
 
-- **6 Variabel Input ($X$):** `ret_1`, `dist_sma5`, `dist_sma20`, `rsi_14` *(SMA 14 hari)*, `range_hl`, `body_oc`, diproses dengan `IQRClipper` dan *scaler* yang di-`fit` **hanya pada 80% Data Latih**.
-- **2 Variabel Target ($Y$):**
-  1. `Y_Harga`: *log-return* $r_h = \ln(C_{t+h}/C_t)$ untuk `h = 1..5` hari, diprediksi murni oleh **`LinearRegression`** (utama), dibandingkan dengan **`Ridge`** dan **Baseline Naif** ($C_{t+h} = C_t$).
-  2. `Y_Arah`: arah **NAIK / TURUN**, diprediksi murni oleh **`KNeighborsClassifier`** (utama, pemilihan *scaler* & hiperparameter via `TimeSeriesSplit` CV pada 80% Train), dibandingkan dengan **`GaussianNB`** dan **Baseline Mayoritas**.
+### 1. Penanganan Celah Data (`2025-09-12` s/d `2025-10-15`)
+- Pada arsip sumber asli Kaggle, periode **15 September – 14 Oktober 2025** (`33` hari kalender / **`22` hari kerja**) tidak tersedia di seluruh *timeframe*.
+- **Tanpa interpolasi atau data buatan:** tanggal yang hilang ditandai secara eksplisit, lalu **`20` sampel** yang jendela fiturnya (`SMA20`/`RSI14`/`ret_1`) melintasi celah serta **`h` sampel (`1..5` baris)** yang targetnya (`t+h`) melintasi celah **dibuang** sebelum pembagian `80:20` + *purge gap* (`Total_Bersih = 454..446` hari; `Test_20% = 91..90` hari).
+
+### 2. Perbaikan Multikolinearitas (Berdasarkan VIF & CV Data Latih)
+- Pada fitur awal, `ret_1` (`VIF = 64,91`) dan `body_oc` (`VIF = 63,55`) mengalami multikolinearitas berat karena $\text{Open}_t \approx \text{Close}_{t-1}$.
+- Sebagai perubahan terencana murni berdasarkan **VIF dan `TimeSeriesSplit` CV pada 80% Data Latih**, `body_oc` diganti dengan **`shadow_asym`** (asimetri sumbu atas/bawah *candlestick*), menurunkan `VIF` `ret_1` menjadi **`2,20`** (seluruh 6 fitur memiliki `VIF <= 7,50`):
+  1. `ret_1`: $\ln(\text{Close}_t / \text{Close}_{t-1})$
+  2. `dist_sma5`: $(\text{Close}_t - \text{SMA}_5) / \text{SMA}_5$
+  3. `dist_sma20`: $(\text{Close}_t - \text{SMA}_{20}) / \text{SMA}_{20}$
+  4. `rsi_14`: *Relative Strength Index* 14 hari *(rata-rata sederhana / SMA 14 hari, bukan Wilder)*
+  5. `range_hl`: $(\text{High}_t - \text{Low}_t) / \text{Close}_t$
+  6. `shadow_asym`: $\frac{(\text{High}_t - \max(\text{Open}_t, \text{Close}_t)) - (\min(\text{Open}_t, \text{Close}_t) - \text{Low}_t)}{\text{High}_t - \text{Low}_t}$
 
 ---
 
@@ -27,7 +36,7 @@ Sistem ini memproyeksikan harga dan arah emas (**XAU/USD**) pada **Timeframe Har
 ├── Tubes_AI_XAUUSD_KNN_Regresi.ipynb        # Notebook Google Colab utama (siap Run All)
 ├── requirements.txt                         # Versi dependensi Python
 ├── dataset/
-│   ├── README_dataset.md                    # Dokumentasi dataset & kolom
+│   ├── README_dataset.md                    # Dokumentasi dataset & catatan celah tanggal
 │   └── XAU_1d_2024_2025.csv                 # Dataset XAU/USD Harian 2024–2025 (495 baris)
 ├── daftar_pustaka/
 │   ├── DAFTAR_PUSTAKA.md                    # Daftar pustaka (IEEE & APA) + matriks acuan Bab 2
@@ -40,39 +49,34 @@ Sistem ini memproyeksikan harga dan arah emas (**XAU/USD**) pada **Timeframe Har
 
 ---
 
-## Hasil Evaluasi Jujur pada 20% Data Uji (`N = 95` Hari, Jul–Des 2025)
+## Hasil Evaluasi Aktual pada 20% Data Uji Bebas Celah (`N = 90–91` Hari)
 
-### 1. Regresi (`LinearRegression` Utama vs `Ridge` & `Baseline_Naif`)
-| Horizon | LR MAE (95% Block CI) | Naif MAE (95% Block CI) | Ridge MAE | LR $R^2$ Harga | LR $R^2$ Return | Diebold-Mariano ($p$-val) | Signifikan ($\alpha=0,05$)? |
-|---|---:|---:|---:|---:|---:|---:|---|
-| `t+1 hari` | \$38,51 [25,10; 57,95] | \$39,68 [26,30; 57,66] | \$38,78 | 0,96240 | -0,00591 | -0,358 (`p=0,7209`) | **Tidak** |
-| `t+2 hari` | \$60,36 [38,27; 90,90] | \$62,11 [41,26; 90,69] | \$60,18 | 0,92096 | -0,00307 | -1,265 (`p=0,2090`) | **Tidak** |
-| `t+3 hari` | \$81,62 [50,57; 127,56] | \$85,62 [54,51; 126,64] | \$82,48 | 0,87782 | -0,03993 | -0,193 (`p=0,8471`) | **Tidak** |
-| `t+4 hari` | \$91,72 [55,12; 144,12] | \$101,66 [63,80; 151,60] | \$96,13 | 0,84502 | -0,00109 | -3,679 (`p=0,0004`) | **Ya** |
-| `t+5 hari` | \$100,35 [60,52; 158,75] | \$114,40 [73,45; 171,24] | \$107,00 | 0,82082 | -0,02576 | -3,050 (`p=0,0030`) | **Ya** |
+### 1. Regresi: `LinearRegression` (Utama) vs `Baseline_Naif` (HLN Diebold-Mariano + Koreksi Holm)
+| Horizon | LR MAE (95% Block CI) | Naif MAE (95% Block CI) | Ridge MAE | LR $R^2$ Harga | LR $R^2$ Return | HLN-DM Stat | $p_{\text{raw}}$ | $p_{\text{Holm}}$ | Lolos Holm ($<0,05$)? |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `t+1 hari` | \$25,59 [20,62; 30,28] | \$25,41 [20,55; 30,53] | \$25,53 | 0,99243 | -0,00074 | -0,439 | 0,6617 | 0,6617 | **Tidak** |
+| `t+2 hari` | \$38,30 [30,13; 45,10] | \$39,29 [31,13; 46,51] | \$38,42 | 0,98512 | +0,01964 | -1,291 | 0,2000 | 0,3999 | **Tidak** |
+| `t+3 hari` | \$48,33 [35,79; 56,79] | \$50,75 [36,88; 60,90] | \$49,33 | 0,97864 | +0,04897 | -1,980 | 0,0508 | 0,2542 | **Tidak** |
+| `t+4 hari` | \$53,84 [38,84; 64,15] | \$59,87 [44,49; 73,02] | \$55,97 | 0,97456 | +0,04070 | -1,871 | 0,0646 | 0,2585 | **Tidak** |
+| `t+5 hari` | \$58,85 [44,19; 71,45] | \$66,43 [50,63; 82,21] | \$61,58 | 0,97056 | +0,04189 | -1,851 | 0,0674 | 0,2585 | **Tidak** |
 
-### 2. Klasifikasi (`KNN` Utama vs `GaussianNB` & `Baseline_Mayoritas`)
-*(Seluruh horizon memilih `MinMaxScaler` melalui `TimeSeriesSplit` CV pada Data Latih.)*
+> **Temuan Sensitivitas Celah:** Apabila sampel lintas-celah `2025-09-12..2025-10-15` tidak dibuang, uji HLN-DM menghasilkan $p_{\text{Holm}} = 0,0035$ pada `t+3..t+5`. Artinya, signifikansi tersebut hanyalah artefak lompatan harga 33 hari; pada data bersih bebas celah, **`LinearRegression` tidak mengalahkan `Baseline_Naif` secara signifikan** setelah koreksi Holm-Bonferroni.
 
-| Horizon | Best $k$ (KNN) | KNN Acc (95% CI) | KNN BalAcc | NB Acc | Maj Acc | Binomial $p$ (vs 50%) | McNemar $p$ (vs Maj) |
-|---|---|---:|---:|---:|---:|---:|---:|
-| `t+1 hari` | 35 (`distance`, L2) | 55,79% [0,474; 0,642] | 0,5318 | 54,74% | 56,84% | `0,1524` (Tidak) | `1,0000` (Tidak) |
-| `t+2 hari` | 27 (`uniform`, L2) | 58,95% [0,495; 0,695] | 0,5154 | 55,79% | 65,26% | `0,0501` (Tidak) | `0,3075` (Tidak) |
-| `t+3 hari` | 7 (`uniform`, L1) | 58,95% [0,484; 0,695] | 0,5504 | 52,63% | 62,11% | `0,0501` (Tidak) | `0,7194` (Tidak) |
-| `t+4 hari` | 7 (`distance`, L1) | 53,68% [0,400; 0,653] | 0,5027 | 63,16% | 64,21% | `0,2692` (Tidak) | `0,1336` (Tidak) |
-| `t+5 hari` | 3 (`uniform`, L1) | 61,05% [0,516; 0,716] | 0,5796 | 63,16% | 64,21% | `0,0198` (**Ya**) | `0,7353` (Tidak) |
-
-### Keterbatasan Utama (Dilaporkan Apa Adanya)
-- **Sampel uji kecil (`N = 95` hari)** dari rentang data **2 tahun (`2024–2025`)** dengan dominasi tren naik (`56,8%–65,3%`).
-- **Sinyal prediksi harian lemah (*weak-form EMH*):** `R2_Return` bernilai negatif di semua horizon dan KNN tidak mengalahkan `Baseline_Mayoritas` secara signifikan di McNemar test.
-- **Multikolinearitas `ret_1` & `body_oc` (`VIF > 64`)** terdeteksi pada uji asumsi dan dikonfirmasi oleh uji ablasi.
-- **Celah data CSV (`2025-09-12` ke `2025-10-15`)** terdeteksi pada analisis residual sebagai penyebab error terbesar.
+### 2. Klasifikasi: `KNN` (Utama) vs `Baseline_Mayoritas` (Uji Utama McNemar + Koreksi Holm)
+| Horizon | Scaler & Best $k$ (CV) | KNN Acc (95% CI) | KNN BalAcc | NB Acc | Maj Acc | McNemar $p_{\text{raw}}$ | McNemar $p_{\text{Holm}}$ | Lolos Holm ($<0,05$)? | Binomial vs 50% ($p_{\text{Holm}}$) |
+|---|---|---:|---:|---:|---:|---:|---:|---|---:|
+| `t+1 hari` | `StandardScaler`, `k=35` (`uniform`, L2) | 51,65% [0,440; 0,593] | 0,4872 | 50,55% | 57,14% | 0,4414 | 1,0000 | **Tidak** | 0,4608 |
+| `t+2 hari` | `StandardScaler`, `k=11` (`uniform`, L1) | 65,93% [0,571; 0,769] | 0,5956 | 54,95% | 63,74% | 0,8318 | 1,0000 | **Tidak** | 0,0078 *(pelengkap)* |
+| `t+3 hari` | `MinMaxScaler`, `k=15` (`uniform`, L1) | 56,67% [0,456; 0,689] | 0,5046 | 50,00% | 60,00% | 0,6291 | 1,0000 | **Tidak** | 0,3692 |
+| `t+4 hari` | `StandardScaler`, `k=3` (`uniform`, L1) | 54,44% [0,433; 0,667] | 0,4995 | 60,00% | 65,56% | 0,1116 | 0,5581 | **Tidak** | 0,4608 |
+| `t+5 hari` | `StandardScaler`, `k=3` (`uniform`, L2) | 63,33% [0,533; 0,767] | 0,5474 | 60,00% | 64,44% | 1,0000 | 1,0000 | **Tidak** | 0,0297 *(pelengkap)* |
 
 ---
 
-## Cara Menjalankan di Google Colab
-1. Klik tombol **Open in Colab** di bagian atas README ini, lalu jalankan **Runtime → Run all**.
-2. Pada **Bagian 12**, isi `tanggal_mulai` dan `jumlah_hari` (`1..5`) untuk melihat output murni `LinearRegression` dan `KNN` secara terpisah.
+## Keterbatasan Utama
+- **Tidak mengalahkan *baseline* secara signifikan:** Setelah koreksi uji berulang Holm-Bonferroni pada deret bebas celah, baik `LinearRegression` (vs `Baseline_Naif`) maupun `KNN` (vs `Baseline_Mayoritas`) **tidak signifikan pada $\alpha = 0,05$**.
+- **Ukuran sampel kecil (`N = 90–91` hari uji)**, cakupan hanya **2 tahun (`2024–2025`)**, dan terdapat **`22` hari kerja hilang** (`2025-09-15 s/d 2025-10-14`) pada CSV sumber.
+- **Definisi RSI:** `rsi_14` menggunakan SMA 14 hari (bukan *Wilder's smoothing*).
 
 ---
 
