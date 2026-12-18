@@ -28,7 +28,7 @@ Dokumen ini **hanya mencantumkan referensi asli (100% terverifikasi aktif) yang 
 - **Pembuat / Author:** Novandra Anugrah (`novandraanugrah`)
 - **Versi & Pembaruan:** Version 11 (diperbarui 2026, mencakup data multi-timeframe 2004–2026)
 - **Lisensi:** `CC0: Public Domain`
-- **File Subset yang Digunakan:** `XAU_5m_2025.csv` (`64.425` baris timeframe `5m` sepanjang `01 Jan – 31 Des 2025`)
+- **File Subset yang Digunakan:** `XAU_1d_2024_2025.csv` (`495` baris timeframe `1D` sepanjang `02 Jan 2024 – 31 Des 2025`)
 - **Tautan Resmi:** https://www.kaggle.com/datasets/novandraanugrah/xauusd-gold-price-historical-data-2004-2024
 
 ---
