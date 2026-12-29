@@ -6,9 +6,9 @@
 **Semester Ganjil 2026/2027 · Telkom University**
 
 ### Kelompok ARAKANDAR
-- **Fadhol Fauzi Bawazir**
-- **Muhamad Sultani Qalbi Nursalmi**
-- **Joseph Riyanto Gonzalis**
+- **Fadhol Fauzi Bawazir** (`101032400240`)
+- **Muhamad Sultani Qalbi Nursalmi** (`101032400146`)
+- **Yoseph Riyanto Gonsalis Wain** (`101032400043`)
 
 ---
 

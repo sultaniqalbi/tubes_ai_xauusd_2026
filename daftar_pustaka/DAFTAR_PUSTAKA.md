@@ -1,9 +1,9 @@
 # Daftar Pustaka — Tugas Besar Kecerdasan Buatan (XAU/USD)
 
 **Kelompok ARAKANDAR** — Semester Ganjil 2026/2027 · Telkom University  
-- Fadhol Fauzi Bawazir  
-- Muhamad Sultani Qalbi Nursalmi  
-- Joseph Riyanto Gonzalis  
+- Fadhol Fauzi Bawazir (`101032400240`)  
+- Muhamad Sultani Qalbi Nursalmi (`101032400146`)  
+- Yoseph Riyanto Gonsalis Wain (`101032400043`)  
 
 Dokumen ini **hanya mencantumkan referensi asli (100% terverifikasi aktif) yang benar-benar digunakan dan dikutip** dalam perancangan sistem prediksi multi-horizon **XAU/USD** berbasis **Regresi Linear** dan **K-Nearest Neighbors (KNN)**.
 
@@ -60,4 +60,4 @@ Dokumen ini **hanya mencantumkan referensi asli (100% terverifikasi aktif) yang 
 |---|---|---|
 | **Utomo et al. (2019)** | Kombinasi peran **KNN** (klasifikasi) dan **Regresi Linear** (prediksi harga) pada data emas historis jangka panjang | Menambahkan `StandardScaler` serta memindahkan pemilihan $K$ ke `TimeSeriesSplit` di dalam 80% Train (tanpa *test leakage*) |
 | **Martin et al. (2025)** | Pembagian kronologis **80% Data Latih : 20% Data Uji**, normalisasi `StandardScaler`, dan metrik MAE/RMSE/$R^2$ pada data emas harian Kaggle | Menghilangkan *intraday leakage*, memakai target *log-return* agar prediksi tidak kolaps saat harga cetak rekor baru, serta melakukan tuning $K$ otomatis |
-| **Mayasari et al. (2026)** | Kerangka prediksi berbasis **return stasioner**, fitur indikator teknikal ternormalisasi (RSI, Bollinger Bands, MACD, volatilitas, *lagged return*), `LinearRegression` + `Ridge` + `KNN`, serta *5-fold Time-Series CV* | Memperluas prediksi tunggal ($t+1$) menjadi **multi-horizon (`t+1, 3, 5, 10` hari)** dengan *purge gap*, pembanding *Baseline Naif* & `GaussianNB`, filter *High-Confidence*, *walk-forward* 2015–2026, *backtest*, dan input interaktif user |
+| **Mayasari et al. (2026)** | Kerangka prediksi berbasis **return stasioner**, fitur indikator teknikal ternormalisasi (`ret_1`, `dist_sma5`, `dist_sma20`, `rsi_14`, `range_hl`, `shadow_asym`), `LinearRegression` + `Ridge` + `KNN`, serta *Time-Series CV* | Memperluas prediksi tunggal ($t+1$) menjadi **multi-horizon (`t+1` s/d `t+5` hari)** dengan *purge gap*, penanganan celah data tanpa interpolasi, seleksi fitur berbasis VIF (`<= 7,50`), pembanding *Baseline Naif*, *Baseline Mayoritas* & `GaussianNB`, uji statistik HLN-DM & McNemar dengan koreksi Holm, *walk-forward* 5-fold, dan panel uji *forecasting* berurutan |
